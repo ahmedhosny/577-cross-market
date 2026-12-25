@@ -46,7 +46,17 @@ async function load(pass,manual=true){
  const status=get('status');status.textContent='Checking for updates…';
  let downloaded=false;
  try{
-  const r=await fetch(source+'?v='+Date.now(),{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
+  // Resolve the exact snapshot to avoid stale branch caches during updates.
+  const opts={cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'};
+  let r;
+  try{
+   const ref=await fetch('https://api.github.com/repos/ahmedhosny/577-cross-market/git/ref/heads/feed',{...opts,signal:AbortSignal.timeout(5000)});
+   if(ref.ok){
+    const sha=(await ref.json()).object.sha;
+    if(/^[a-f0-9]{40}$/.test(sha))r=await fetch(source.replace('/feed/','/'+sha+'/'),opts);
+   }
+  }catch{}
+  if(!r?.ok)r=await fetch(source+'?v='+Date.now(),opts);
   if(!r.ok)throw Error('fetch');
   const bytes=new Uint8Array(await r.arrayBuffer());downloaded=true;
   const id=bytes.slice(-16).join('.');
