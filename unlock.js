@@ -58,7 +58,7 @@ async function load(pass,manual=true){
    if(old)URL.revokeObjectURL(old);
    select('main').hidden=true;select('section').hidden=false;
   }
-  status.textContent='Checks every 15 min · '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+  status.textContent='Checks every 15 min · '+new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Los_Angeles'})+' PT';
   if(pass&&get('remember').checked){
    try{await storage(key)}catch{status.textContent='Device storage unavailable'}
   }
